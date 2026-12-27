@@ -274,7 +274,7 @@ func (sw *StatusWindow) runSync(network *config.NetworkEntry, isAutoSync bool) {
 
 	result, err := sw.syn.Run(ctx, network, nil)
 
-	sw.stopTrayAnimation(err == nil && !result.Cancelled)
+	sw.stopTrayAnimation(err == nil && !result.Cancelled && len(result.Errors) == 0)
 
 	var entry logger.LogEntry
 	syncSucceeded := false
@@ -463,7 +463,11 @@ func (sw *StatusWindow) updateLastSync() {
 		ts := e.Timestamp.Format("2006-01-02 15:04")
 		switch e.Event {
 		case logger.EventSyncComplete:
-			sw.lastSyncLabel.SetText(fmt.Sprintf("✓ %s — %d files, %s", ts, e.FilesCopied, formatBytes(e.BytesTransferred)))
+			mark := "✓"
+			if e.ErrorMessage != "" {
+				mark = "⚠"
+			}
+			sw.lastSyncLabel.SetText(fmt.Sprintf("%s %s — %d files, %s", mark, ts, e.FilesCopied, formatBytes(e.BytesTransferred)))
 			return
 		case logger.EventSyncFailed:
 			sw.lastSyncLabel.SetText(fmt.Sprintf("✗ %s — failed", ts))
@@ -482,6 +486,10 @@ func formatLogEntry(e logger.LogEntry) string {
 	case logger.EventSyncStarted:
 		return fmt.Sprintf("%s  → Backup started on %s", ts, e.NetworkLabel)
 	case logger.EventSyncComplete:
+		if e.ErrorMessage != "" {
+			return fmt.Sprintf("%s  ⚠ Complete with errors — %d copied, %d skipped, %s — %s",
+				ts, e.FilesCopied, e.FilesSkipped, formatBytes(e.BytesTransferred), e.ErrorMessage)
+		}
 		return fmt.Sprintf("%s  ✓ Complete — %d copied, %d skipped, %s",
 			ts, e.FilesCopied, e.FilesSkipped, formatBytes(e.BytesTransferred))
 	case logger.EventSyncFailed:
