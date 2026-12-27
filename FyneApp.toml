@@ -1,6 +1,6 @@
 [Details]
-  Icon = "images/ready.png"
-  Name = "WifiSync"
-  ID = "io.wifisync.app"
-  Version = "1.2.0"
-  Build = 9
+Icon = "images/ready.png"
+Name = "WifiSync"
+ID = "io.wifisync.app"
+Version = "1.2.1"
+Build = 11
